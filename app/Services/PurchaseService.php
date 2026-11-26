@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\DebtStatus;
-use App\Enums\PaymentType;
 use App\Models\Purchase;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +11,7 @@ class PurchaseService
     public function __construct(private StockService $stockService) {}
 
     /**
-     * Simpan barang masuk: header, baris barang, batch stok, dan utang kalau tempo.
+     * Simpan barang masuk: header, baris barang, lalu stok bertambah (batch FIFO).
      * Setelah disimpan, barang masuk tidak bisa diubah lagi.
      */
     public function create(array $data, User $user): Purchase
@@ -30,7 +28,6 @@ class PurchaseService
                 'supplier_id' => $data['supplier_id'],
                 'invoice_number' => $data['invoice_number'] ?? null,
                 'purchase_date' => $data['purchase_date'],
-                'payment_type' => $data['payment_type'],
                 'total' => $total,
                 'user_id' => $user->id,
                 'notes' => $data['notes'] ?? null,
@@ -45,16 +42,6 @@ class PurchaseService
                 ]);
 
                 $this->stockService->receive($item, $data['purchase_date'], $user);
-            }
-
-            if ($purchase->payment_type === PaymentType::Tempo) {
-                $purchase->payable()->create([
-                    'supplier_id' => $purchase->supplier_id,
-                    'amount' => $total,
-                    'paid_amount' => 0,
-                    'due_date' => $data['due_date'],
-                    'status' => DebtStatus::BelumLunas,
-                ]);
             }
 
             return $purchase;

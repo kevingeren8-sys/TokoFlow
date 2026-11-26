@@ -45,15 +45,8 @@
         <span>TOTAL</span><span>Rp {{ number_format($sale->total, 0, ',', '.') }}</span>
     </div>
 
-    @if ($sale->payment_type === \App\Enums\SalePaymentType::Tunai)
-        <div class="d-flex justify-content-between small"><span>Tunai</span><span>{{ number_format($sale->paid_amount, 0, ',', '.') }}</span></div>
-        <div class="d-flex justify-content-between small"><span>Kembali</span><span>{{ number_format($sale->change_amount, 0, ',', '.') }}</span></div>
-    @else
-        <div class="small mt-1">
-            <div>KREDIT a.n. {{ $sale->customer->name }}</div>
-            <div>Jatuh tempo: {{ $sale->receivable?->due_date->format('d/m/Y') }}</div>
-        </div>
-    @endif
+    <div class="d-flex justify-content-between small"><span>Tunai</span><span>{{ number_format($sale->paid_amount, 0, ',', '.') }}</span></div>
+    <div class="d-flex justify-content-between small"><span>Kembali</span><span>{{ number_format($sale->change_amount, 0, ',', '.') }}</span></div>
 
     <hr class="receipt-line">
     <div class="text-center small">Terima kasih atas kunjungan Anda</div>

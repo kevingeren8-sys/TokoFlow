@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\DebtStatus;
 use App\Enums\StockMovementType;
 use App\Models\Product;
 use App\Models\Purchase;
@@ -38,7 +37,6 @@ class PurchaseTest extends TestCase
             'supplier_id' => $this->supplier->id,
             'invoice_number' => 'FK-001',
             'purchase_date' => '2026-11-26',
-            'payment_type' => 'lunas',
             'items' => $items,
         ], $overrides);
     }
@@ -58,7 +56,6 @@ class PurchaseTest extends TestCase
 
         $this->assertSame('BM-20261126-00001', $purchase->number);
         $this->assertSame(40 * 2800 + 24 * 3000, $purchase->total);
-        $this->assertNull($purchase->payable);
 
         $this->assertSame(40, $indomie->fresh()->stock);
         $this->assertSame(24, $aqua->fresh()->stock);
@@ -101,42 +98,6 @@ class PurchaseTest extends TestCase
         $this->assertSame(3000, $product->lastCost());
         $this->assertSame('BM-20261126-00002', Purchase::latest('id')->value('number'));
         $this->assertStockMatchesBatches($product);
-    }
-
-    public function test_tempo_purchase_creates_payable(): void
-    {
-        $product = Product::factory()->create();
-
-        $this->actingAs($this->admin)->post('/purchases', $this->purchaseData(
-            [['product_id' => $product->id, 'quantity' => 10, 'unit_cost' => 2000]],
-            ['payment_type' => 'tempo', 'due_date' => '2026-12-26'],
-        ))->assertSessionHasNoErrors();
-
-        $purchase = Purchase::firstOrFail();
-        $this->assertDatabaseHas('payables', [
-            'purchase_id' => $purchase->id,
-            'supplier_id' => $this->supplier->id,
-            'amount' => 20000,
-            'paid_amount' => 0,
-            'status' => DebtStatus::BelumLunas->value,
-        ]);
-        $this->assertSame('2026-12-26', $purchase->payable->due_date->toDateString());
-    }
-
-    public function test_tempo_purchase_requires_due_date_not_before_purchase_date(): void
-    {
-        $product = Product::factory()->create();
-        $items = [['product_id' => $product->id, 'quantity' => 1, 'unit_cost' => 1000]];
-
-        $this->actingAs($this->admin)->post('/purchases', $this->purchaseData($items, ['payment_type' => 'tempo']))
-            ->assertSessionHasErrors('due_date');
-
-        $this->actingAs($this->admin)->post('/purchases', $this->purchaseData($items, [
-            'payment_type' => 'tempo',
-            'due_date' => '2026-11-25',
-        ]))->assertSessionHasErrors('due_date');
-
-        $this->assertDatabaseCount('purchases', 0);
     }
 
     public function test_total_is_calculated_on_the_server(): void

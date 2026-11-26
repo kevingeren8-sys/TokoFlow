@@ -54,9 +54,9 @@ class ProductController extends Controller
             'product' => $product,
             'cost' => $cost,
             'isLastCost' => $currentCost === null && $cost !== null,
-            'batches' => $product->batches()->availableFifo()->with(['purchaseItem', 'stockAdjustment'])->get(),
+            'batches' => $product->batches()->availableFifo()->with('purchaseItem')->get(),
             'recentMovements' => $product->stockMovements()
-                ->with(['user', 'purchase', 'sale', 'stockOut', 'stockAdjustment'])
+                ->with(['user', 'purchase', 'sale'])
                 ->latest('id')
                 ->limit(10)
                 ->get(),

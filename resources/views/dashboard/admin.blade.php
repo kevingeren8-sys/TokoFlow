@@ -23,7 +23,7 @@
 @include('partials.quick-links', ['links' => [
     ['Kasir', 'pos.index', 'cart3'],
     ['Barang Masuk', 'purchases.create', 'box-arrow-in-down'],
-    ['Stok Opname', 'stock-adjustments.create', 'clipboard-check'],
+    ['Produk', 'products.index', 'box-seam'],
     ['Laporan', 'reports.index', 'graph-up'],
 ]])
 
@@ -70,43 +70,8 @@
         </div>
     </div>
 
-    {{-- Pengingat jatuh tempo --}}
-    <div class="col-xl-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell"></i> Jatuh tempo</h2>
-                    <a href="{{ route('reminders.index') }}" class="small">Lihat semua</a>
-                </div>
-                <div class="list-group list-group-flush">
-                    @foreach ($payables as $debt)
-                        <a href="{{ route('payables.show', $debt) }}" class="list-group-item list-group-item-action px-0">
-                            <div class="d-flex justify-content-between gap-2">
-                                <span><span class="badge text-bg-light border">Utang</span> {{ $debt->supplier->name }}</span>
-                                <x-rupiah :value="$debt->remaining()" class="fw-semibold" />
-                            </div>
-                            <small class="text-secondary">@include('partials.debt.due-badge')</small>
-                        </a>
-                    @endforeach
-                    @foreach ($receivables as $debt)
-                        <a href="{{ route('receivables.show', $debt) }}" class="list-group-item list-group-item-action px-0">
-                            <div class="d-flex justify-content-between gap-2">
-                                <span><span class="badge text-bg-light border">Piutang</span> {{ $debt->customer->name }}</span>
-                                <x-rupiah :value="$debt->remaining()" class="fw-semibold" />
-                            </div>
-                            <small class="text-secondary">@include('partials.debt.due-badge')</small>
-                        </a>
-                    @endforeach
-                    @if ($payables->isEmpty() && $receivables->isEmpty())
-                        <p class="text-secondary mb-0">Tidak ada utang atau piutang yang segera jatuh tempo.</p>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-
     {{-- Stok menipis --}}
-    <div class="col-xl-6">
+    <div class="col-12">
         @include('dashboard.low-stock')
     </div>
 </div>

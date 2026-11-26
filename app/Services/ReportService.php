@@ -2,12 +2,9 @@
 
 namespace App\Services;
 
-use App\Enums\SalePaymentType;
-use App\Enums\StockOutReason;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItem;
-use App\Models\StockOut;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -41,7 +38,6 @@ class ReportService
             'hpp' => $hpp,
             'profit' => $profit,
             'margin' => $omzet > 0 ? round($profit / $omzet * 100, 1) : 0,
-            'stock_out_loss' => (int) $this->stockOuts($from, $to)->sum('total_cost'),
         ];
     }
 
@@ -111,46 +107,6 @@ class ReportService
     }
 
     /**
-     * Omzet per jenis pembayaran (tunai / kredit).
-     *
-     * @return array<int, array{type: SalePaymentType, sales_count: int, omzet: int}>
-     */
-    public function salesByPaymentType(Carbon $from, Carbon $to): array
-    {
-        $rows = $this->completedSales($from, $to)
-            ->selectRaw('payment_type, COUNT(*) as sales_count, SUM(total) as omzet')
-            ->groupBy('payment_type')
-            ->get()
-            ->keyBy(fn ($row) => $row->getRawOriginal('payment_type'));
-
-        return collect(SalePaymentType::cases())->map(fn (SalePaymentType $type) => [
-            'type' => $type,
-            'sales_count' => (int) ($rows->get($type->value)->sales_count ?? 0),
-            'omzet' => (int) ($rows->get($type->value)->omzet ?? 0),
-        ])->all();
-    }
-
-    /**
-     * Kerugian barang keluar (modal FIFO) per alasan.
-     *
-     * @return array<int, array{reason: StockOutReason, quantity: int, loss: int}>
-     */
-    public function stockOutLossByReason(Carbon $from, Carbon $to): array
-    {
-        $rows = $this->stockOuts($from, $to)
-            ->selectRaw('reason, SUM(quantity) as quantity, SUM(total_cost) as loss')
-            ->groupBy('reason')
-            ->get()
-            ->keyBy(fn ($row) => $row->getRawOriginal('reason'));
-
-        return collect(StockOutReason::cases())->map(fn (StockOutReason $reason) => [
-            'reason' => $reason,
-            'quantity' => (int) ($rows->get($reason->value)->quantity ?? 0),
-            'loss' => (int) ($rows->get($reason->value)->loss ?? 0),
-        ])->all();
-    }
-
-    /**
      * Penjualan seorang kasir hari ini (untuk dashboard kasir, tanpa HPP/laba).
      */
     public function cashierToday(User $user): array
@@ -171,12 +127,5 @@ class ReportService
         return Sale::query()
             ->completed()
             ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()]);
-    }
-
-    private function stockOuts(Carbon $from, Carbon $to): Builder
-    {
-        return StockOut::query()
-            ->whereDate('out_date', '>=', $from->toDateString())
-            ->whereDate('out_date', '<=', $to->toDateString());
     }
 }

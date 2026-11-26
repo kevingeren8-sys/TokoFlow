@@ -26,19 +26,16 @@ class MainMenu
             ],
             [
                 'title' => 'Penjualan',
-                'items' => array_filter([
+                'items' => [
                     self::item('Kasir', 'pos.index', 'cart3', 'pos.*'),
                     self::item('Riwayat Penjualan', 'sales.index', 'receipt', 'sales.*'),
-                    $isAdmin ? self::item('Pelanggan', 'customers.index', 'person-vcard', 'customers.*') : null,
-                ]),
+                ],
             ],
             [
                 'title' => 'Inventaris',
                 'items' => array_filter([
                     self::item('Produk', 'products.index', 'box-seam', 'products.*'),
                     $isAdmin ? self::item('Kategori', 'categories.index', 'tags', 'categories.*') : null,
-                    $isAdmin ? self::item('Barang Keluar', 'stock-outs.index', 'box-arrow-up', 'stock-outs.*') : null,
-                    $isAdmin ? self::item('Stok Opname', 'stock-adjustments.index', 'clipboard-check', 'stock-adjustments.*') : null,
                     $isAdmin ? self::item('Riwayat Stok', 'stock-movements.index', 'clock-history', 'stock-movements.*') : null,
                 ]),
             ],
@@ -53,12 +50,9 @@ class MainMenu
                 ],
             ];
             $groups[] = [
-                'title' => 'Keuangan',
+                'title' => 'Laporan',
                 'items' => [
-                    self::item('Utang', 'payables.index', 'wallet2', 'payables.*'),
-                    self::item('Piutang', 'receivables.index', 'journal-text', 'receivables.*'),
-                    self::item('Pengingat', 'reminders.index', 'bell', 'reminders.*'),
-                    self::item('Laporan', 'reports.index', 'graph-up', 'reports.*'),
+                    self::item('Laporan Penjualan', 'reports.index', 'graph-up', 'reports.*'),
                 ],
             ];
             $groups[] = [

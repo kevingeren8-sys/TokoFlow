@@ -88,47 +88,21 @@
                         <span class="display-6 fw-bold text-nowrap" id="pos-total">Rp 0</span>
                     </div>
 
-                    <div class="btn-group w-100 mb-3" role="group" aria-label="Jenis pembayaran">
-                        <input type="radio" class="btn-check" name="payment_type" id="pay-tunai" value="tunai"
-                               @checked(old('payment_type', 'tunai') === 'tunai')>
-                        <label class="btn btn-outline-primary" for="pay-tunai"><i class="bi bi-cash"></i> Tunai</label>
+                    {{-- Pembayaran tunai --}}
+                    <label for="paid_amount" class="form-label">Uang dibayar (Rp)</label>
+                    <input type="number" id="paid_amount" name="paid_amount" min="0" step="1" value="{{ old('paid_amount') }}"
+                           class="form-control form-control-lg @error('paid_amount') is-invalid @enderror">
 
-                        <input type="radio" class="btn-check" name="payment_type" id="pay-kredit" value="kredit"
-                               @checked(old('payment_type') === 'kredit')>
-                        <label class="btn btn-outline-primary" for="pay-kredit"><i class="bi bi-journal-text"></i> Kredit</label>
+                    <div class="d-flex flex-wrap gap-1 mt-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="exact">Uang pas</button>
+                        @foreach ([10000, 20000, 50000, 100000] as $cash)
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="{{ $cash }}">{{ $cash / 1000 }}rb</button>
+                        @endforeach
                     </div>
 
-                    {{-- Tunai --}}
-                    <div id="cash-group" @class(['d-none' => old('payment_type') === 'kredit'])>
-                        <label for="paid_amount" class="form-label">Uang dibayar (Rp)</label>
-                        <input type="number" id="paid_amount" name="paid_amount" min="0" step="1" value="{{ old('paid_amount') }}"
-                               class="form-control form-control-lg @error('paid_amount') is-invalid @enderror">
-
-                        <div class="d-flex flex-wrap gap-1 mt-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="exact">Uang pas</button>
-                            @foreach ([10000, 20000, 50000, 100000] as $cash)
-                                <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="{{ $cash }}">{{ $cash / 1000 }}rb</button>
-                            @endforeach
-                        </div>
-
-                        <div class="d-flex justify-content-between align-items-baseline mt-3">
-                            <span class="text-secondary">Kembalian</span>
-                            <span class="fs-4 fw-bold text-nowrap" id="pos-change">Rp 0</span>
-                        </div>
-                    </div>
-
-                    {{-- Kredit --}}
-                    <div id="credit-group" @class(['d-none' => old('payment_type') !== 'kredit'])>
-                        <label for="customer_search" class="form-label">Pelanggan</label>
-                        <div class="position-relative" id="customer-lookup" data-lookup-url="{{ route('lookup.customers') }}">
-                            <input type="text" id="customer_search" class="form-control @error('customer_id') is-invalid @enderror"
-                                   value="{{ $oldCustomer?->name }}" placeholder="Ketik nama pelanggan..." autocomplete="off" data-lookup-input>
-                            <div class="list-group position-absolute w-100 shadow d-none" style="z-index: 1050" data-lookup-results></div>
-                        </div>
-                        <input type="hidden" name="customer_id" id="customer_id" value="{{ $oldCustomer?->id }}">
-                        <div class="form-text mb-3">Hanya pelanggan terdaftar. Seluruh total dicatat sebagai piutang.</div>
-
-                        <x-input name="due_date" type="date" label="Jatuh tempo" :value="$defaultDueDate" :min="today()->toDateString()" />
+                    <div class="d-flex justify-content-between align-items-baseline mt-3">
+                        <span class="text-secondary">Kembalian</span>
+                        <span class="fs-4 fw-bold text-nowrap" id="pos-change">Rp 0</span>
                     </div>
 
                     <button type="submit" class="btn btn-success btn-lg w-100 mt-2" id="pos-submit">

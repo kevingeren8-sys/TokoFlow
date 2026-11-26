@@ -22,15 +22,7 @@
             <div class="col-6 col-md-3 col-xl-2">
                 <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="form-control" aria-label="Sampai tanggal">
             </div>
-            <div class="col-8 col-md-3 col-xl-2">
-                <select name="payment_type" class="form-select" aria-label="Pembayaran">
-                    <option value="">Semua pembayaran</option>
-                    @foreach ($paymentTypes as $type)
-                        <option value="{{ $type->value }}" @selected($filters['payment_type'] === $type->value)>{{ $type->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-4 col-md-3 col-xl-2 d-grid">
+            <div class="col-12 col-md-3 col-xl-2 d-grid">
                 <button type="submit" class="btn btn-outline-secondary">Terapkan</button>
             </div>
         </form>
@@ -45,7 +37,6 @@
                         <th>No. Faktur</th>
                         <th class="text-end">Jml Barang</th>
                         <th class="text-end">Total</th>
-                        <th>Pembayaran</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,11 +50,10 @@
                             <td>{{ $purchase->invoice_number ?? '-' }}</td>
                             <td class="text-end">{{ $purchase->items_count }}</td>
                             <td class="text-end"><x-rupiah :value="$purchase->total" /></td>
-                            <td>@include('purchases.payment-badge')</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-secondary py-4">Belum ada barang masuk.</td>
+                            <td colspan="6" class="text-center text-secondary py-4">Belum ada barang masuk.</td>
                         </tr>
                     @endforelse
                 </tbody>

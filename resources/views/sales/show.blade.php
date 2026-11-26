@@ -71,33 +71,11 @@
                 <h2 class="h6 fw-bold mb-3">Pembayaran</h2>
                 <div class="mb-2">@include('sales.status-badge')</div>
                 <dl class="row mb-0">
-                    @if ($sale->payment_type === \App\Enums\SalePaymentType::Tunai)
-                        <dt class="col-6 fw-normal text-secondary">Uang dibayar</dt>
-                        <dd class="col-6 text-end"><x-rupiah :value="$sale->paid_amount" /></dd>
-                        <dt class="col-6 fw-normal text-secondary">Kembalian</dt>
-                        <dd class="col-6 text-end mb-0"><x-rupiah :value="$sale->change_amount" /></dd>
-                    @else
-                        <dt class="col-6 fw-normal text-secondary">Pelanggan</dt>
-                        <dd class="col-6 text-end">{{ $sale->customer->name }}</dd>
-                        <dt class="col-6 fw-normal text-secondary">Jatuh tempo</dt>
-                        <dd class="col-6 text-end">{{ $sale->receivable->due_date->format('d/m/Y') }}</dd>
-                        <dt class="col-6 fw-normal text-secondary">Status piutang</dt>
-                        <dd class="col-6 text-end">{{ $sale->receivable->status->label() }}</dd>
-                        <dt class="col-6 fw-normal text-secondary">Sisa piutang</dt>
-                        <dd class="col-6 text-end mb-0">
-                            @if ($sale->receivable->status === \App\Enums\DebtStatus::Dibatalkan)
-                                –
-                            @else
-                                <x-rupiah :value="$sale->receivable->remaining()" />
-                            @endif
-                        </dd>
-                    @endif
+                    <dt class="col-6 fw-normal text-secondary">Uang dibayar (tunai)</dt>
+                    <dd class="col-6 text-end"><x-rupiah :value="$sale->paid_amount" /></dd>
+                    <dt class="col-6 fw-normal text-secondary">Kembalian</dt>
+                    <dd class="col-6 text-end mb-0"><x-rupiah :value="$sale->change_amount" /></dd>
                 </dl>
-                @if ($sale->receivable && auth()->user()->isAdmin())
-                    <a href="{{ route('receivables.show', $sale->receivable) }}" class="btn btn-sm btn-outline-primary mt-3">
-                        <i class="bi bi-journal-text"></i> Lihat piutang & catat pembayaran
-                    </a>
-                @endif
                 @can('void', $sale)
                     <hr>
                     <div class="d-flex justify-content-between">

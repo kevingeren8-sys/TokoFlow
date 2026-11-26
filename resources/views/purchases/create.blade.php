@@ -115,32 +115,6 @@
             </div>
         </div>
 
-        {{-- Pembayaran --}}
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6 fw-bold mb-3">Pembayaran</h2>
-
-                    <div class="mb-3">
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="payment_type" id="payment_lunas" value="lunas"
-                                   @checked(old('payment_type', 'lunas') === 'lunas')>
-                            <label class="form-check-label" for="payment_lunas">Lunas (dibayar sekarang)</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="payment_type" id="payment_tempo" value="tempo"
-                                   @checked(old('payment_type') === 'tempo')>
-                            <label class="form-check-label" for="payment_tempo">Tempo (jadi utang)</label>
-                        </div>
-                    </div>
-
-                    <div id="due-date-group" @class(['d-none' => old('payment_type') !== 'tempo']) style="max-width: 20rem">
-                        <x-input name="due_date" type="date" label="Tanggal jatuh tempo" :value="$defaultDueDate"
-                                 help="Seluruh total dicatat sebagai utang ke supplier." />
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <div class="d-flex gap-2 mt-3">

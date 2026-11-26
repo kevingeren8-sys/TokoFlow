@@ -20,7 +20,7 @@ class StockMovementController extends Controller
         ];
 
         $movements = StockMovement::query()
-            ->with(['product', 'user', 'purchase', 'sale', 'stockOut', 'stockAdjustment'])
+            ->with(['product', 'user', 'purchase', 'sale'])
             ->when($filters['search'], fn ($query, $search) => $query->whereHas('product', fn ($query) => $query->search($search)))
             ->when($filters['type'], fn ($query, $type) => $query->where('type', $type))
             ->when($filters['date_from'], fn ($query, $date) => $query->whereDate('created_at', '>=', $date))

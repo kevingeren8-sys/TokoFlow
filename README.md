@@ -1,8 +1,11 @@
 # TokoFlow – Web App Manajemen Toko dan Inventaris
 
-TokoFlow adalah aplikasi web untuk mengelola **toko kelontong / minimarket**: produk, stok, harga modal dan
-harga jual, transaksi penjualan, serta utang dan piutang dengan tanggal jatuh tempo. Tujuannya mengurangi
-kesalahan pencatatan manual dan memudahkan pemilik memantau kondisi toko.
+TokoFlow adalah aplikasi web untuk membantu **toko kelontong / minimarket** mengelola operasional sehari-hari
+dalam satu platform: produk dan stok, barang masuk dari supplier, harga modal dan harga jual, serta transaksi
+penjualan di kasir. Harga modal dihitung dengan metode **FIFO** sehingga estimasi laba lebih akurat.
+
+**Tujuan:** mengurangi kesalahan pencatatan manual dan memudahkan pemilik memantau penjualan, stok, dan
+keuntungan toko.
 
 Dibuat untuk tugas mata kuliah Pemrograman Web.
 
@@ -10,17 +13,14 @@ Dibuat untuk tugas mata kuliah Pemrograman Web.
 
 | Menu | Isi |
 |---|---|
-| **Dashboard** | Omzet dan estimasi laba kotor hari ini & bulan ini, grafik omzet 30 hari, produk terlaris, pengingat jatuh tempo, stok menipis. Kasir melihat penjualannya sendiri hari ini. |
-| **Kasir** | Scan barcode atau cari nama produk, keranjang, bayar **tunai** (uang dibayar & kembalian) atau **kredit** untuk pelanggan terdaftar (jadi piutang). Harga selalu dari sistem. Struk siap cetak. |
-| **Riwayat Penjualan** | Kasir melihat penjualannya sendiri, admin melihat semua. Admin bisa **void** penjualan: stok kembali ke batch asalnya dan piutangnya dibatalkan. |
+| **Dashboard** | Omzet dan estimasi laba kotor hari ini & bulan ini, grafik omzet 30 hari, produk terlaris, dan stok menipis. Kasir melihat penjualannya sendiri hari ini. |
+| **Kasir** | Scan barcode atau cari nama produk, keranjang, bayar **tunai** (uang dibayar & kembalian otomatis). Harga selalu dari sistem. Struk siap cetak. |
+| **Riwayat Penjualan** | Kasir melihat penjualannya sendiri, admin melihat semua. Admin bisa **void** penjualan: stok kembali ke batch asalnya. |
 | **Produk & Kategori** | Kode/barcode (kosongkan untuk kode otomatis `TF0001`), satuan, harga jual, stok minimum, filter **stok menipis**. Perubahan harga jual tercatat di riwayat harga. Halaman produk menampilkan modal FIFO, margin, dan peringatan kalau harga jual di bawah modal. |
-| **Barang Masuk & Supplier** | Pembelian dari supplier dengan banyak barang, **lunas** atau **tempo** (jadi utang). Setiap baris menjadi batch stok dengan modalnya sendiri (FIFO). |
-| **Barang Keluar** | Barang rusak, kedaluwarsa, hilang, retur ke supplier, atau dipakai sendiri. Modalnya dicatat sebagai kerugian. |
-| **Stok Opname** | Isi hasil hitung fisik, selisihnya disesuaikan otomatis. |
-| **Riwayat Stok** | Semua perubahan stok beserta sumbernya. |
-| **Utang & Piutang** | Daftar dengan status dan jatuh tempo (lewat / segera), pembayaran sebagian sampai lunas. |
-| **Pengingat** | Utang/piutang yang jatuh tempo dalam 3 hari atau sudah lewat, dan produk stok menipis. Jumlahnya tampil di **lonceng** navbar. |
-| **Laporan** | Untuk rentang tanggal: jumlah penjualan, omzet, HPP (FIFO), **estimasi laba kotor**, kerugian barang keluar, produk terlaris, omzet per jenis pembayaran, dan total harian. Bisa dicetak. |
+| **Barang Masuk & Supplier** | Pembelian dari supplier dengan banyak barang. Setiap baris menjadi batch stok dengan modalnya sendiri (FIFO). |
+| **Riwayat Stok** | Semua perubahan stok (barang masuk, penjualan, void) beserta sumbernya. |
+| **Stok menipis** | Produk yang stoknya di bawah stok minimum tampil di dashboard dan **lonceng** navbar, dan bisa difilter di daftar produk. |
+| **Laporan** | Untuk rentang tanggal: jumlah penjualan, omzet, HPP (FIFO), **estimasi laba kotor**, produk terlaris, dan total harian. Bisa dicetak. |
 | **Kelola User** | Admin menambah, mengubah, dan menonaktifkan akun admin/kasir. |
 
 ## Peran pengguna
@@ -30,9 +30,9 @@ Dibuat untuk tugas mata kuliah Pemrograman Web.
 | Kasir & struk | ✅ | ✅ |
 | Riwayat penjualan | semua | milik sendiri |
 | Lihat produk | ✅ | ✅ (tanpa modal) |
-| Ubah produk & harga, barang masuk/keluar, opname | ✅ | ❌ |
+| Ubah produk & harga, barang masuk, supplier | ✅ | ❌ |
 | Void penjualan | ✅ | ❌ |
-| Utang, piutang, pengingat, laporan | ✅ | ❌ |
+| Riwayat stok, laporan | ✅ | ❌ |
 | Kelola user | ✅ | ❌ |
 
 Hak akses dicek di server (middleware `role:admin`, policy, dan Form Request), bukan hanya disembunyikan dari menu.
@@ -42,9 +42,16 @@ Hak akses dicek di server (middleware `role:admin`, policy, dan Form Request), b
 - **Uang** disimpan sebagai bilangan bulat Rupiah (tanpa desimal, tanpa PPN).
 - **Harga jual tetap per produk.** Kasir tidak bisa mengubah harga atau memberi diskon. Hanya admin yang mengubah harga, dan setiap perubahan tercatat.
 - **Harga modal FIFO.** Barang yang paling lama masuk terjual lebih dulu, jadi HPP setiap penjualan tepat.
-- **Stok** hanya berubah lewat barang masuk, penjualan, void, barang keluar, dan stok opname. Setiap perubahan tercatat di Riwayat Stok.
-- **Transaksi tidak bisa diedit atau dihapus.** Penjualan dibatalkan dengan void, kesalahan stok dikoreksi dengan stok opname.
+- **Stok** hanya berubah lewat 3 kejadian: barang masuk (bertambah), penjualan (berkurang), dan void (kembali). Semuanya tercatat di Riwayat Stok.
+- **Transaksi tidak bisa diedit atau dihapus.** Penjualan yang salah dibatalkan dengan void.
 - **Estimasi laba kotor = omzet − HPP.** Penjualan yang di-void tidak dihitung.
+
+## Rencana pengembangan
+
+Fitur berikut sengaja belum dibuat supaya versi ini tetap sederhana:
+
+- Utang ke supplier dan piutang pelanggan (penjualan kredit) dengan pengingat jatuh tempo
+- Barang keluar (rusak, kedaluwarsa, retur) dan stok opname
 
 ## Teknologi
 
@@ -96,7 +103,7 @@ Hak akses dicek di server (middleware `role:admin`, policy, dan Form Request), b
    ```bash
    php artisan app:create-admin
    ```
-8. (Opsional) Isi data contoh: 20 produk, supplier, pelanggan, dan transaksi 30 hari terakhir.
+8. (Opsional) Isi data contoh: 20 produk, supplier, dan transaksi 30 hari terakhir.
    Perintah ini juga membuat akun **`kasir_demo`**. Password-nya acak dan **hanya ditampilkan sekali** di
    terminal, jadi langsung dicatat. Kalau lupa, admin bisa meresetnya di menu Kelola User.
    ```bash
@@ -125,12 +132,12 @@ Pengaturan toko (nama dan alamat di struk, batas "segera jatuh tempo", lama temp
 ```
 app/
   Console/Commands/   perintah artisan (app:create-admin)
-  Enums/              Role, status penjualan, jenis pembayaran, alasan barang keluar, dll.
+  Enums/              Role, status penjualan, jenis perubahan stok
   Http/Controllers/   controller tipis
   Http/Requests/      semua validasi form
   Models/             model Eloquent
   Policies/           SalePolicy (kasir hanya melihat penjualannya sendiri)
-  Services/           logika bisnis: StockService (FIFO), SaleService, PurchaseService, ReportService, dll.
+  Services/           logika bisnis: StockService (FIFO), SaleService, PurchaseService, ReportService
 config/toko.php       pengaturan toko
 database/seeders/     SampleShopSeeder (data contoh)
 lang/id/              pesan validasi bahasa Indonesia
@@ -162,12 +169,7 @@ Harga modal FIFO, margin, batch stok, dan perubahan stok terakhir.
 
 ![Detail produk](docs/screenshots/04-produk-detail.jpg)
 
-### Piutang
-Status jatuh tempo: merah = lewat, kuning = segera.
-
-![Daftar piutang](docs/screenshots/05-piutang.jpg)
-
 ### Laporan
-Omzet, HPP, estimasi laba kotor, kerugian barang keluar, grafik harian, dan produk terlaris.
+Omzet, HPP, estimasi laba kotor, grafik harian, dan produk terlaris.
 
 ![Laporan penjualan](docs/screenshots/06-laporan.jpg)

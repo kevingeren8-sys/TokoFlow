@@ -25,11 +25,6 @@ class Supplier extends Model
         return $this->hasMany(Purchase::class);
     }
 
-    public function payables(): HasMany
-    {
-        return $this->hasMany(Payable::class);
-    }
-
     public function scopeSearch(Builder $query, ?string $keyword): void
     {
         if (! $keyword) {

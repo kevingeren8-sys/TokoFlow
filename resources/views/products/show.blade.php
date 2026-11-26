@@ -142,8 +142,8 @@
                                         <td>
                                             @if ($batch->purchaseItem)
                                                 <a href="{{ route('purchases.show', $batch->purchaseItem->purchase_id) }}" class="text-decoration-none">Barang masuk</a>
-                                            @elseif ($batch->stockAdjustment)
-                                                <a href="{{ route('stock-adjustments.show', $batch->stockAdjustment) }}" class="text-decoration-none">Stok opname</a>
+                                            @else
+                                                Koreksi stok
                                             @endif
                                         </td>
                                         <td class="text-end"><x-rupiah :value="$batch->unit_cost" /></td>

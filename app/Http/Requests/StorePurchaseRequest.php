@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PaymentType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,8 +18,6 @@ class StorePurchaseRequest extends FormRequest
             'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')->where('is_active', true)],
             'invoice_number' => ['nullable', 'string', 'max:50'],
             'purchase_date' => ['required', 'date', 'before_or_equal:today'],
-            'payment_type' => ['required', Rule::enum(PaymentType::class)],
-            'due_date' => ['nullable', 'required_if:payment_type,tempo', 'date', 'after_or_equal:purchase_date'],
             'notes' => ['nullable', 'string', 'max:500'],
 
             'items' => ['required', 'array', 'min:1'],

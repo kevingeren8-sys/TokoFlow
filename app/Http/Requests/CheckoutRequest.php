@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\SalePaymentType;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class CheckoutRequest extends FormRequest
 {
@@ -26,15 +24,7 @@ class CheckoutRequest extends FormRequest
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
 
-            'payment_type' => ['required', Rule::enum(SalePaymentType::class)],
-            'paid_amount' => ['nullable', 'required_if:payment_type,tunai', 'integer', 'min:0', 'max:10000000000'],
-            'customer_id' => [
-                'nullable',
-                'required_if:payment_type,kredit',
-                'integer',
-                Rule::exists('customers', 'id')->where('is_active', true),
-            ],
-            'due_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'paid_amount' => ['required', 'integer', 'min:0', 'max:10000000000'],
         ];
     }
 
@@ -42,9 +32,7 @@ class CheckoutRequest extends FormRequest
     {
         return [
             'items.required' => 'Keranjang masih kosong.',
-            'paid_amount.required_if' => 'Isi uang yang dibayar pelanggan.',
-            'customer_id.required_if' => 'Pilih pelanggan untuk penjualan kredit.',
-            'customer_id.exists' => 'Pelanggan tidak ditemukan atau sudah nonaktif.',
+            'paid_amount.required' => 'Isi uang yang dibayar pelanggan.',
         ];
     }
 }

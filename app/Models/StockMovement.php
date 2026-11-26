@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'type', 'quantity', 'stock_after', 'purchase_id', 'sale_id', 'stock_out_id', 'stock_adjustment_id', 'user_id', 'note'])]
+#[Fillable(['product_id', 'type', 'quantity', 'stock_after', 'purchase_id', 'sale_id', 'user_id', 'note'])]
 class StockMovement extends Model
 {
     protected function casts(): array
@@ -37,15 +37,5 @@ class StockMovement extends Model
     public function sale(): BelongsTo
     {
         return $this->belongsTo(Sale::class);
-    }
-
-    public function stockOut(): BelongsTo
-    {
-        return $this->belongsTo(StockOut::class);
-    }
-
-    public function stockAdjustment(): BelongsTo
-    {
-        return $this->belongsTo(StockAdjustment::class);
     }
 }

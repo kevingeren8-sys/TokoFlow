@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\DebtStatus;
-use App\Enums\SalePaymentType;
 use App\Enums\SaleStatus;
 use App\Models\Product;
 use App\Models\Sale;
@@ -16,11 +14,11 @@ class SaleService
     public function __construct(private StockService $stockService) {}
 
     /**
-     * Checkout di kasir. Semua langkah dalam satu transaction:
-     * kunci produk, cek stok, buat penjualan + baris (snapshot nama & harga),
-     * ambil stok FIFO, lalu buat piutang kalau kredit.
+     * Checkout di kasir (tunai). Semua langkah dalam satu transaction:
+     * kunci produk, cek stok, hitung total dari harga di database,
+     * buat penjualan + baris (snapshot nama & harga), lalu ambil stok FIFO.
      *
-     * @param  array{items: array<int, array{product_id: int, quantity: int}>, payment_type: string, paid_amount?: int|null, customer_id?: int|null, due_date?: string|null}  $data
+     * @param  array{items: array<int, array{product_id: int, quantity: int}>, paid_amount: int}  $data
      */
     public function checkout(array $data, User $user): Sale
     {
@@ -58,30 +56,19 @@ class SaleService
                 $total += $product->selling_price * $quantity;
             }
 
-            $paymentType = SalePaymentType::from($data['payment_type']);
-            $paidAmount = 0;
-            $changeAmount = 0;
-
-            if ($paymentType === SalePaymentType::Tunai) {
-                $paidAmount = (int) $data['paid_amount'];
-
-                if ($paidAmount < $total) {
-                    throw ValidationException::withMessages([
-                        'paid_amount' => 'Uang yang dibayar kurang dari total (Rp '.number_format($total, 0, ',', '.').').',
-                    ]);
-                }
-
-                $changeAmount = $paidAmount - $total;
+            $paidAmount = (int) $data['paid_amount'];
+            if ($paidAmount < $total) {
+                throw ValidationException::withMessages([
+                    'paid_amount' => 'Uang yang dibayar kurang dari total (Rp '.number_format($total, 0, ',', '.').').',
+                ]);
             }
 
             $sale = Sale::create([
                 'number' => DocumentNumber::next(Sale::class, 'INV'),
                 'user_id' => $user->id,
-                'customer_id' => $paymentType === SalePaymentType::Kredit ? $data['customer_id'] : null,
-                'payment_type' => $paymentType,
                 'total' => $total,
                 'paid_amount' => $paidAmount,
-                'change_amount' => $changeAmount,
+                'change_amount' => $paidAmount - $total,
                 'status' => SaleStatus::Selesai,
             ]);
 
@@ -106,22 +93,12 @@ class SaleService
 
             $sale->update(['total_cost' => $totalCost]);
 
-            if ($paymentType === SalePaymentType::Kredit) {
-                $sale->receivable()->create([
-                    'customer_id' => $sale->customer_id,
-                    'amount' => $total,
-                    'paid_amount' => 0,
-                    'due_date' => $data['due_date'] ?? today()->addDays(config('toko.receivable_days')),
-                    'status' => DebtStatus::BelumLunas,
-                ]);
-            }
-
             return $sale;
         });
     }
 
     /**
-     * Void (batalkan) penjualan: stok kembali ke batch asalnya dan piutangnya dibatalkan.
+     * Void (batalkan) penjualan: stok kembali ke batch asalnya.
      * Penjualan tidak dihapus, hanya ditandai "dibatalkan".
      */
     public function void(Sale $sale, string $reason, User $admin): Sale
@@ -132,13 +109,6 @@ class SaleService
             if ($sale->isVoided()) {
                 throw ValidationException::withMessages([
                     'reason' => 'Penjualan ini sudah dibatalkan.',
-                ]);
-            }
-
-            $receivable = $sale->receivable;
-            if ($receivable && $receivable->paid_amount > 0) {
-                throw ValidationException::withMessages([
-                    'reason' => 'Piutang penjualan ini sudah dibayar sebagian, jadi tidak bisa dibatalkan.',
                 ]);
             }
 
@@ -153,8 +123,6 @@ class SaleService
                 'voided_by' => $admin->id,
                 'void_reason' => $reason,
             ]);
-
-            $receivable?->update(['status' => DebtStatus::Dibatalkan]);
 
             return $sale;
         });

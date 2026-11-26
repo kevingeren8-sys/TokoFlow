@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\ReminderService;
+use App\Models\Product;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, ReportService $reports, ReminderService $reminders): View
+    public function index(Request $request, ReportService $reports): View
     {
         $user = $request->user();
+        $lowStockProducts = Product::where('is_active', true)->lowStock()->orderBy('stock')->limit(5)->get();
 
         // Kasir: hanya penjualannya sendiri hari ini, tanpa HPP/laba.
         if (! $user->isAdmin()) {
             return view('dashboard.kasir', [
                 'today' => $reports->cashierToday($user),
-                'lowStockProducts' => $reminders->lowStockProducts(5),
+                'lowStockProducts' => $lowStockProducts,
             ]);
         }
 
@@ -26,9 +27,7 @@ class DashboardController extends Controller
             'month' => $reports->summary(today()->startOfMonth(), today()),
             'daily' => $reports->dailyTotals(today()->subDays(29), today()),
             'bestSellers' => $reports->bestSellers(today()->startOfMonth(), today(), 5),
-            'payables' => $reminders->duePayables(5),
-            'receivables' => $reminders->dueReceivables(5),
-            'lowStockProducts' => $reminders->lowStockProducts(5),
+            'lowStockProducts' => $lowStockProducts,
         ]);
     }
 }

@@ -3,13 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CheckoutRequest;
-use App\Models\Customer;
 use App\Models\Product;
 use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-// Halaman kasir (point of sale).
+// Halaman kasir (point of sale), pembayaran tunai.
 class PosController extends Controller
 {
     public function index(): View
@@ -21,8 +20,6 @@ class PosController extends Controller
         return view('pos.index', [
             'oldItems' => $oldItems,
             'oldProducts' => $oldProducts,
-            'oldCustomer' => Customer::find(old('customer_id')),
-            'defaultDueDate' => today()->addDays(config('toko.receivable_days'))->toDateString(),
         ]);
     }
 

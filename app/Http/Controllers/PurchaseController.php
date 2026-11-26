@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\PaymentType;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Models\Product;
 use App\Models\Purchase;
@@ -12,7 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// Barang masuk. Tidak ada edit/hapus: kesalahan dikoreksi lewat stok opname.
+// Barang masuk (selalu lunas). Tidak ada edit/hapus supaya stok dan modal FIFO tetap konsisten.
 class PurchaseController extends Controller
 {
     public function index(Request $request): View
@@ -21,11 +20,10 @@ class PurchaseController extends Controller
             'search' => $request->input('search'),
             'date_from' => $request->input('date_from'),
             'date_to' => $request->input('date_to'),
-            'payment_type' => $request->input('payment_type'),
         ];
 
         $purchases = Purchase::query()
-            ->with(['supplier', 'payable'])
+            ->with('supplier')
             ->withCount('items')
             ->when($filters['search'], function ($query, $search) {
                 $query->where(function ($query) use ($search) {
@@ -36,7 +34,6 @@ class PurchaseController extends Controller
             })
             ->when($filters['date_from'], fn ($query, $date) => $query->whereDate('purchase_date', '>=', $date))
             ->when($filters['date_to'], fn ($query, $date) => $query->whereDate('purchase_date', '<=', $date))
-            ->when($filters['payment_type'], fn ($query, $type) => $query->where('payment_type', $type))
             ->orderByDesc('purchase_date')
             ->orderByDesc('id')
             ->paginate(20)
@@ -45,7 +42,6 @@ class PurchaseController extends Controller
         return view('purchases.index', [
             'purchases' => $purchases,
             'filters' => $filters,
-            'paymentTypes' => PaymentType::cases(),
         ]);
     }
 
@@ -59,7 +55,6 @@ class PurchaseController extends Controller
             'oldSupplier' => Supplier::find(old('supplier_id')),
             'oldItems' => $oldItems,
             'oldProducts' => $oldProducts,
-            'defaultDueDate' => today()->addDays(config('toko.payable_days'))->toDateString(),
         ]);
     }
 
@@ -87,7 +82,7 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase): View
     {
-        $purchase->load(['supplier', 'user', 'items.product', 'payable']);
+        $purchase->load(['supplier', 'user', 'items.product']);
 
         return view('purchases.show', compact('purchase'));
     }

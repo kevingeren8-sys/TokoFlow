@@ -43,20 +43,17 @@
 
 {{-- Ringkasan --}}
 <div class="row g-3 mb-3">
-    <div class="col-6 col-xl">
+    <div class="col-6 col-xl-3">
         @include('partials.stat-card', ['title' => 'Jumlah penjualan', 'icon' => 'receipt', 'value' => number_format($summary['sales_count'], 0, ',', '.'), 'note' => 'transaksi'])
     </div>
-    <div class="col-6 col-xl">
+    <div class="col-6 col-xl-3">
         @include('partials.stat-card', ['title' => 'Omzet', 'icon' => 'cash-stack', 'value' => $rupiah($summary['omzet']), 'note' => 'yang dibayar pelanggan'])
     </div>
-    <div class="col-6 col-xl">
+    <div class="col-6 col-xl-3">
         @include('partials.stat-card', ['title' => 'HPP (modal FIFO)', 'icon' => 'box-seam', 'value' => $rupiah($summary['hpp']), 'note' => 'modal barang terjual'])
     </div>
-    <div class="col-6 col-xl">
+    <div class="col-6 col-xl-3">
         @include('partials.stat-card', ['title' => 'Estimasi laba kotor', 'icon' => 'graph-up-arrow', 'value' => $rupiah($summary['profit']), 'note' => 'Margin '.number_format($summary['margin'], 1, ',', '.').'% · omzet − HPP'])
-    </div>
-    <div class="col-12 col-xl">
-        @include('partials.stat-card', ['title' => 'Kerugian barang keluar', 'icon' => 'box-arrow-up', 'value' => $rupiah($summary['stock_out_loss']), 'note' => 'rusak, hilang, kedaluwarsa, dll.'])
     </div>
 </div>
 
@@ -70,7 +67,7 @@
 
 <div class="row g-3">
     {{-- Produk terlaris --}}
-    <div class="col-xl-7">
+    <div class="col-12">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
                 <h2 class="h6 fw-bold mb-3">Produk terlaris</h2>
@@ -110,44 +107,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-5">
-        {{-- Per jenis pembayaran --}}
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h2 class="h6 fw-bold mb-3">Per jenis pembayaran</h2>
-                <table class="table table-sm align-middle mb-0">
-                    <tbody>
-                        @foreach ($paymentTypes as $row)
-                            <tr>
-                                <td>{{ $row['type']->label() }}</td>
-                                <td class="text-end text-secondary">{{ $row['sales_count'] }} transaksi</td>
-                                <td class="text-end"><x-rupiah :value="$row['omzet']" /></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {{-- Kerugian barang keluar --}}
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h2 class="h6 fw-bold mb-3">Kerugian barang keluar per alasan</h2>
-                <table class="table table-sm align-middle mb-0">
-                    <tbody>
-                        @foreach ($stockOutLosses as $row)
-                            <tr>
-                                <td>{{ $row['reason']->label() }}</td>
-                                <td class="text-end text-secondary">{{ $row['quantity'] }} barang</td>
-                                <td @class(['text-end', 'text-danger' => $row['loss'] > 0])><x-rupiah :value="$row['loss']" /></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>

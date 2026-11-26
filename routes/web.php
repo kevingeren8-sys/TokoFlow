@@ -2,21 +2,15 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LookupController;
-use App\Http\Controllers\PayableController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
 use App\Http\Controllers\PurchaseController;
-use App\Http\Controllers\ReceivableController;
-use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
-use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\StockMovementController;
-use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -45,28 +39,12 @@ Route::middleware('auth')->group(function () {
         // Barang masuk tidak bisa diedit atau dihapus.
         Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
 
-        // Barang keluar dan stok opname juga tidak bisa diedit atau dihapus.
-        Route::resource('stock-outs', StockOutController::class)->only(['index', 'create', 'store', 'show']);
-        Route::resource('stock-adjustments', StockAdjustmentController::class)->only(['index', 'create', 'store', 'show']);
         Route::get('/stock-movements', [StockMovementController::class, 'index'])->name('stock-movements.index');
 
         Route::get('/lookup/suppliers', [LookupController::class, 'suppliers'])->name('lookup.suppliers');
 
-        Route::resource('customers', CustomerController::class)->except(['show', 'destroy']);
-
         // Void penjualan (dicek juga oleh SalePolicy).
         Route::post('/sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
-
-        // Utang, piutang, dan pengingat jatuh tempo
-        Route::get('/payables', [PayableController::class, 'index'])->name('payables.index');
-        Route::get('/payables/{payable}', [PayableController::class, 'show'])->name('payables.show');
-        Route::post('/payables/{payable}/payments', [PayableController::class, 'storePayment'])->name('payables.payments.store');
-
-        Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');
-        Route::get('/receivables/{receivable}', [ReceivableController::class, 'show'])->name('receivables.show');
-        Route::post('/receivables/{receivable}/payments', [ReceivableController::class, 'storePayment'])->name('receivables.payments.store');
-
-        Route::get('/reminders', [ReminderController::class, 'index'])->name('reminders.index');
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
@@ -79,7 +57,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('products', ProductController::class)->only(['index', 'show']);
 
     Route::get('/lookup/products', [LookupController::class, 'products'])->name('lookup.products');
-    Route::get('/lookup/customers', [LookupController::class, 'customers'])->name('lookup.customers');
 
     // Kasir
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');

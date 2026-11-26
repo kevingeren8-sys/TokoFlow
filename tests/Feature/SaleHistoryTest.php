@@ -19,7 +19,6 @@ class SaleHistoryTest extends TestCase
     {
         return app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => $quantity]],
-            'payment_type' => 'tunai',
             'paid_amount' => 1000000,
         ], $cashier);
     }
@@ -71,7 +70,6 @@ class SaleHistoryTest extends TestCase
 
         $sale = app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => 3]],
-            'payment_type' => 'tunai',
             'paid_amount' => 20000,
         ], $kasir);
 

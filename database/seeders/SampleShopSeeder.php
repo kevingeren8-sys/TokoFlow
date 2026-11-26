@@ -4,20 +4,14 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\Category;
-use App\Models\Customer;
-use App\Models\Payable;
 use App\Models\Product;
 use App\Models\Purchase;
-use App\Models\Receivable;
 use App\Models\Sale;
 use App\Models\Supplier;
 use App\Models\User;
-use App\Services\DebtPaymentService;
 use App\Services\ProductService;
 use App\Services\PurchaseService;
 use App\Services\SaleService;
-use App\Services\StockAdjustmentService;
-use App\Services\StockOutService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +27,7 @@ use RuntimeException;
  *   hanya dibuat kalau belum ada barang masuk dan penjualan sama sekali.
  * - Tidak menghapus data apa pun.
  * - Semua transaksi dibuat lewat service yang sama dengan aplikasi,
- *   jadi stok, batch FIFO, HPP, utang, dan piutangnya benar.
+ *   jadi stok, batch FIFO, dan HPP-nya benar.
  */
 class SampleShopSeeder extends Seeder
 {
@@ -69,13 +63,6 @@ class SampleShopSeeder extends Seeder
         ['CV Sumber Rejeki', '081234567890', 'Jl. Pasar Baru No. 12'],
         ['Agen Minuman Segar', '081298765432', 'Jl. Raya Timur No. 5'],
         ['Toko Grosir Jaya', '085611112222', 'Kompleks Ruko Sentosa B-3'],
-    ];
-
-    private const CUSTOMERS = [
-        ['Bu Sari', '081377778888', 'Gang Melati No. 4'],
-        ['Pak Joko', '081311112222', 'Jl. Kenanga No. 10'],
-        ['Warung Bu Tini', '085799990000', 'Pertigaan Pos Ronda'],
-        ['Mas Andi', '087812345678', null],
     ];
 
     public function run(): void
@@ -163,11 +150,7 @@ class SampleShopSeeder extends Seeder
             Supplier::firstOrCreate(['name' => $name], ['phone' => $phone, 'address' => $address, 'is_active' => true]);
         }
 
-        foreach (self::CUSTOMERS as [$name, $phone, $address]) {
-            Customer::firstOrCreate(['name' => $name], ['phone' => $phone, 'address' => $address, 'is_active' => true]);
-        }
-
-        $this->command?->line('Kategori, produk, supplier, dan pelanggan contoh siap.');
+        $this->command?->line('Kategori, produk, dan supplier contoh siap.');
 
         return $products;
     }
@@ -175,72 +158,41 @@ class SampleShopSeeder extends Seeder
     private function seedTransactions(User $admin, User $kasir, array $products): void
     {
         $suppliers = Supplier::whereIn('name', array_column(self::SUPPLIERS, 0))->get()->keyBy('name');
-        $customers = Customer::whereIn('name', array_column(self::CUSTOMERS, 0))->get()->values();
 
-        // 30 hari lalu: stok awal (lunas)
+        // 30 hari lalu: stok awal
         $this->travelTo(30, 8);
-        $this->purchase($admin, $suppliers['CV Sumber Rejeki'], 'lunas', null, collect($products)
+        $this->purchase($admin, $suppliers['CV Sumber Rejeki'], collect($products)
             ->map(fn ($row) => ['product_id' => $row['product']->id, 'quantity' => $row['initial'], 'unit_cost' => $row['cost']])
             ->values()
             ->all());
 
-        // Penjualan setiap hari selama 30 hari, plus kejadian lain di hari tertentu
         $sales = [];
         for ($daysAgo = 29; $daysAgo >= 0; $daysAgo--) {
-            if ($daysAgo === 20) {
-                $this->travelTo($daysAgo, 7);
-                app(StockOutService::class)->create($this->stockOutData($products['Roti Tawar']['product'], 3, 'kedaluwarsa', 'Lewat tanggal'), $admin);
-            }
-
             if ($daysAgo === 15) {
-                // Restock tempo ke agen minuman, jatuh tempo sudah lewat (untuk contoh pengingat)
+                // Restock minuman
                 $this->travelTo($daysAgo, 7);
-                $this->purchase($admin, $suppliers['Agen Minuman Segar'], 'tempo', today()->addDays(10), [
+                $this->purchase($admin, $suppliers['Agen Minuman Segar'], [
                     ['product_id' => $products['Aqua 600ml']['product']->id, 'quantity' => 48, 'unit_cost' => 3000],
                     ['product_id' => $products['Teh Botol Sosro 450ml']['product']->id, 'quantity' => 24, 'unit_cost' => 4000],
                     ['product_id' => $products['Le Minerale 600ml']['product']->id, 'quantity' => 48, 'unit_cost' => 2650],
                 ]);
             }
 
-            if ($daysAgo === 10) {
-                $this->travelTo($daysAgo, 16);
-                $payable = Payable::latest('id')->first();
-                app(DebtPaymentService::class)->payPayable($payable, [
-                    'amount' => 150000, 'payment_date' => today()->toDateString(), 'note' => 'Bayar sebagian, tunai',
-                ], $admin);
-            }
-
-            if ($daysAgo === 8) {
-                $this->travelTo($daysAgo, 7);
-                app(StockOutService::class)->create($this->stockOutData($products['Telur Ayam']['product'], 1, 'rusak', 'Pecah saat diturunkan'), $admin);
-            }
-
-            if ($daysAgo === 5) {
-                // Stok opname: 2 bungkus Indomie hilang
-                $this->travelTo($daysAgo, 20);
-                $indomie = $products['Indomie Goreng']['product']->fresh();
-                app(StockAdjustmentService::class)->create([
-                    'product_id' => $indomie->id,
-                    'counted_stock' => $indomie->stock - 2,
-                    'note' => 'Opname mingguan',
-                ], $admin);
-            }
-
             if ($daysAgo === 3) {
-                // Restock tempo dengan modal minyak goreng naik (di atas harga jual, untuk contoh peringatan)
+                // Restock dengan modal minyak goreng naik (di atas harga jual, untuk contoh peringatan)
                 $this->travelTo($daysAgo, 7);
-                $this->purchase($admin, $suppliers['Toko Grosir Jaya'], 'tempo', today()->addDays(5), [
+                $this->purchase($admin, $suppliers['Toko Grosir Jaya'], [
                     ['product_id' => $products['Minyak Goreng 1L']['product']->id, 'quantity' => 12, 'unit_cost' => 21500],
                     ['product_id' => $products['Gula Pasir 1kg']['product']->id, 'quantity' => 20, 'unit_cost' => 15800],
                     ['product_id' => $products['Indomie Goreng']['product']->id, 'quantity' => 80, 'unit_cost' => 2850],
                 ]);
             }
 
+            // 2-5 penjualan tunai setiap hari
             $salesToday = mt_rand(2, 5);
             for ($i = 0; $i < $salesToday; $i++) {
                 $this->travelTo($daysAgo, 8 + mt_rand(0, 12), mt_rand(0, 59));
-                $isCredit = mt_rand(1, 8) === 1;
-                $sale = $this->sell($isCredit ? $kasir : (mt_rand(1, 4) === 1 ? $admin : $kasir), $products, $isCredit ? $customers[mt_rand(0, $customers->count() - 1)] : null);
+                $sale = $this->sell(mt_rand(1, 4) === 1 ? $admin : $kasir, $products);
 
                 if ($sale) {
                     $sales[] = $sale;
@@ -248,32 +200,18 @@ class SampleShopSeeder extends Seeder
             }
         }
 
-        // Satu penjualan tunai di-void (salah input)
+        // Satu penjualan di-void (salah input)
         $this->travelTo(10, 21);
-        $toVoid = collect($sales)->first(fn (Sale $sale) => $sale->created_at->isSameDay(today()) && $sale->receivable === null);
+        $toVoid = collect($sales)->first(fn (Sale $sale) => $sale->created_at->isSameDay(today()));
         if ($toVoid) {
             app(SaleService::class)->void($toVoid, 'Salah input barang', $admin);
-        }
-
-        // Pembayaran piutang: satu lunas, satu sebagian
-        $this->travelTo(0, 9);
-        $receivables = Receivable::unpaid()->orderBy('id')->get();
-        if ($receivables->count() >= 1) {
-            app(DebtPaymentService::class)->payReceivable($receivables[0], [
-                'amount' => $receivables[0]->remaining(), 'payment_date' => today()->toDateString(), 'note' => 'Lunas, tunai',
-            ], $admin);
-        }
-        if ($receivables->count() >= 2) {
-            app(DebtPaymentService::class)->payReceivable($receivables[1], [
-                'amount' => intdiv($receivables[1]->remaining(), 2), 'payment_date' => today()->toDateString(), 'note' => 'Cicilan pertama',
-            ], $admin);
         }
     }
 
     /**
-     * Satu penjualan acak 1-3 macam barang. Barang yang stoknya kurang dilewati.
+     * Satu penjualan tunai acak 1-3 macam barang. Barang yang stoknya kurang dilewati.
      */
-    private function sell(User $cashier, array $products, ?Customer $customer): ?Sale
+    private function sell(User $cashier, array $products): ?Sale
     {
         $items = [];
         // array_rand mengembalikan satu nilai (bukan array) kalau yang diambil cuma 1, jadi dibungkus (array).
@@ -290,38 +228,18 @@ class SampleShopSeeder extends Seeder
             return null;
         }
 
-        $data = ['items' => $items];
-        if ($customer) {
-            $data += ['payment_type' => 'kredit', 'customer_id' => $customer->id, 'due_date' => today()->addDays(14)->toDateString()];
-        } else {
-            $data += ['payment_type' => 'tunai', 'paid_amount' => 500000];
-        }
-
-        return app(SaleService::class)->checkout($data, $cashier);
+        return app(SaleService::class)->checkout(['items' => $items, 'paid_amount' => 500000], $cashier);
     }
 
-    private function purchase(User $admin, Supplier $supplier, string $paymentType, ?Carbon $dueDate, array $items): void
+    private function purchase(User $admin, Supplier $supplier, array $items): void
     {
         app(PurchaseService::class)->create([
             'supplier_id' => $supplier->id,
             'invoice_number' => 'FK-'.today()->format('ymd'),
             'purchase_date' => today()->toDateString(),
-            'payment_type' => $paymentType,
-            'due_date' => $dueDate?->toDateString(),
             'notes' => self::NOTE,
             'items' => $items,
         ], $admin);
-    }
-
-    private function stockOutData(Product $product, int $quantity, string $reason, string $note): array
-    {
-        return [
-            'product_id' => $product->id,
-            'quantity' => $quantity,
-            'reason' => $reason,
-            'out_date' => today()->toDateString(),
-            'note' => $note,
-        ];
     }
 
     /**

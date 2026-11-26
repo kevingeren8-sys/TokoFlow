@@ -23,7 +23,7 @@ export function setupLookup(wrapper, { renderItem, onSelect }) {
             return [];
         }
 
-        // URL bisa sudah punya parameter lain (misalnya include_inactive=1).
+        // URL bisa saja sudah punya parameter lain, jadi q ditambahkan lewat URLSearchParams.
         const requestUrl = new URL(url, window.location.origin);
         requestUrl.searchParams.set('q', keyword);
 

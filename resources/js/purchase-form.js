@@ -101,13 +101,5 @@ export function setupPurchaseForm() {
         }
     });
 
-    // ----- Pembayaran -----
-    const dueDateGroup = document.getElementById('due-date-group');
-    form.querySelectorAll('input[name="payment_type"]').forEach((radio) => {
-        radio.addEventListener('change', () => {
-            dueDateGroup.classList.toggle('d-none', radio.value !== 'tempo' || !radio.checked);
-        });
-    });
-
     recalculate();
 }

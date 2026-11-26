@@ -20,8 +20,6 @@ class ReportController extends Controller
             'summary' => $reports->summary($from, $to),
             'daily' => $reports->dailyTotals($from, $to),
             'bestSellers' => $reports->bestSellers($from, $to),
-            'paymentTypes' => $reports->salesByPaymentType($from, $to),
-            'stockOutLosses' => $reports->stockOutLossByReason($from, $to),
             'presets' => [
                 'Hari ini' => [today(), today()],
                 '7 hari' => [today()->subDays(6), today()],

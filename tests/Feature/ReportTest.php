@@ -7,7 +7,6 @@ use App\Models\Sale;
 use App\Models\User;
 use App\Services\ReportService;
 use App\Services\SaleService;
-use App\Services\StockOutService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\Concerns\CreatesStock;
@@ -37,7 +36,6 @@ class ReportTest extends TestCase
 
         $sale = app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => $quantity]],
-            'payment_type' => 'tunai',
             'paid_amount' => 10000000,
         ], User::factory()->create());
 
@@ -115,31 +113,6 @@ class ReportTest extends TestCase
         $this->assertSame(35000, $best[0]['omzet']);
         $this->assertSame(7000, $best[0]['profit']);
         $this->assertSame(5, $best[1]['quantity']);
-    }
-
-    public function test_stock_out_loss_is_reported_by_reason(): void
-    {
-        $product = Product::factory()->create();
-        $this->receiveStock($product, 10, 2000);
-
-        app(StockOutService::class)->create(
-            ['product_id' => $product->id, 'quantity' => 2, 'reason' => 'rusak', 'out_date' => '2026-11-20'],
-            $this->admin,
-        );
-        app(StockOutService::class)->create(
-            ['product_id' => $product->id, 'quantity' => 1, 'reason' => 'kedaluwarsa', 'out_date' => '2026-10-31'], // di luar rentang
-            $this->admin,
-        );
-
-        $reports = app(ReportService::class);
-        $from = Carbon::parse('2026-11-01');
-        $to = Carbon::parse('2026-11-30');
-
-        $this->assertSame(4000, $reports->summary($from, $to)['stock_out_loss']);
-
-        $byReason = collect($reports->stockOutLossByReason($from, $to))->keyBy(fn ($row) => $row['reason']->value);
-        $this->assertSame(4000, $byReason['rusak']['loss']);
-        $this->assertSame(0, $byReason['kedaluwarsa']['loss']);
     }
 
     public function test_report_page_shows_figures_for_admin(): void

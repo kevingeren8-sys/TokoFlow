@@ -50,28 +50,12 @@
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <h2 class="h6 fw-bold mb-3">Pembayaran</h2>
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary">Total</span>
+                <h2 class="h6 fw-bold mb-3">Total</h2>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary">Total pembelian</span>
                     <x-rupiah :value="$purchase->total" class="fs-4 fw-bold" />
                 </div>
-                <div class="mb-3">@include('purchases.payment-badge')</div>
-
-                @if ($purchase->payable)
-                    <dl class="row mb-0">
-                        <dt class="col-5 fw-normal text-secondary">Jatuh tempo</dt>
-                        <dd class="col-7">{{ $purchase->payable->due_date->format('d/m/Y') }}</dd>
-
-                        <dt class="col-5 fw-normal text-secondary">Sudah dibayar</dt>
-                        <dd class="col-7"><x-rupiah :value="$purchase->payable->paid_amount" /></dd>
-
-                        <dt class="col-5 fw-normal text-secondary">Sisa utang</dt>
-                        <dd class="col-7 mb-0 fw-semibold"><x-rupiah :value="$purchase->payable->remaining()" /></dd>
-                    </dl>
-                    <a href="{{ route('payables.show', $purchase->payable) }}" class="btn btn-sm btn-outline-primary mt-3">
-                        <i class="bi bi-wallet2"></i> Lihat utang & catat pembayaran
-                    </a>
-                @endif
+                <span class="badge text-bg-success">Lunas</span>
             </div>
         </div>
     </div>

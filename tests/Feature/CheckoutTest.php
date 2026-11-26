@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\DebtStatus;
 use App\Enums\SaleStatus;
 use App\Enums\StockMovementType;
-use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
@@ -37,7 +35,6 @@ class CheckoutTest extends TestCase
 
         $response = $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $indomie->id, 'quantity' => 12]],
-            'payment_type' => 'tunai',
             'paid_amount' => 50000,
         ]);
 
@@ -51,8 +48,6 @@ class CheckoutTest extends TestCase
         $this->assertSame(50000, $sale->paid_amount);
         $this->assertSame(8000, $sale->change_amount);
         $this->assertSame(10 * 2800 + 2 * 3000, $sale->total_cost); // HPP FIFO
-        $this->assertNull($sale->customer_id);
-        $this->assertNull($sale->receivable);
 
         $this->assertDatabaseHas('sale_items', [
             'sale_id' => $sale->id,
@@ -85,7 +80,6 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 1]],
-            'payment_type' => 'tunai',
             'paid_amount' => 5000,
         ]);
 
@@ -103,7 +97,6 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 2, 'unit_price' => 1, 'subtotal' => 2]],
-            'payment_type' => 'tunai',
             'paid_amount' => 20000,
             'total' => 2,
             'discount' => 5000,
@@ -126,7 +119,6 @@ class CheckoutTest extends TestCase
                 ['product_id' => $enough->id, 'quantity' => 3],
                 ['product_id' => $short->id, 'quantity' => 3],
             ],
-            'payment_type' => 'tunai',
             'paid_amount' => 100000,
         ])->assertSessionHasErrors('items');
 
@@ -145,7 +137,6 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 1]],
-            'payment_type' => 'tunai',
             'paid_amount' => 100000,
         ])->assertSessionHasErrors('items');
 
@@ -159,13 +150,11 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payment_type' => 'tunai',
             'paid_amount' => 29999,
         ])->assertSessionHasErrors('paid_amount');
 
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payment_type' => 'tunai',
         ])->assertSessionHasErrors('paid_amount');
 
         $this->assertDatabaseCount('sales', 0);
@@ -177,76 +166,14 @@ class CheckoutTest extends TestCase
         $product = Product::factory()->create();
         $this->receiveStock($product, 5, 1000);
 
-        $this->actingAs($this->kasir)->post('/pos', ['items' => [], 'payment_type' => 'tunai', 'paid_amount' => 0])
+        $this->actingAs($this->kasir)->post('/pos', ['items' => [], 'paid_amount' => 0])
             ->assertSessionHasErrors('items');
         $this->actingAs($this->kasir)->post('/pos', [
             'items' => [['product_id' => $product->id, 'quantity' => 0]],
-            'payment_type' => 'tunai',
             'paid_amount' => 1000,
         ])->assertSessionHasErrors('items.0.quantity');
 
         $this->assertDatabaseCount('sales', 0);
-    }
-
-    public function test_credit_sale_creates_receivable_with_default_due_date(): void
-    {
-        $customer = Customer::factory()->create();
-        $product = Product::factory()->create(['selling_price' => 12000]);
-        $this->receiveStock($product, 5, 9000);
-
-        $this->actingAs($this->kasir)->post('/pos', [
-            'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payment_type' => 'kredit',
-            'customer_id' => $customer->id,
-        ])->assertSessionHasNoErrors();
-
-        $sale = Sale::firstOrFail();
-        $this->assertSame($customer->id, $sale->customer_id);
-        $this->assertSame(0, $sale->paid_amount);
-        $this->assertSame(3, $product->fresh()->stock);
-
-        $this->assertDatabaseHas('receivables', [
-            'sale_id' => $sale->id,
-            'customer_id' => $customer->id,
-            'amount' => 24000,
-            'paid_amount' => 0,
-            'status' => DebtStatus::BelumLunas->value,
-        ]);
-        $this->assertSame('2026-12-10', $sale->receivable->due_date->toDateString()); // +14 hari
-    }
-
-    public function test_credit_sale_due_date_can_be_changed_but_not_in_the_past(): void
-    {
-        $customer = Customer::factory()->create();
-        $product = Product::factory()->create();
-        $this->receiveStock($product, 5, 1000);
-        $data = [
-            'items' => [['product_id' => $product->id, 'quantity' => 1]],
-            'payment_type' => 'kredit',
-            'customer_id' => $customer->id,
-        ];
-
-        $this->actingAs($this->kasir)->post('/pos', $data + ['due_date' => '2026-11-25'])
-            ->assertSessionHasErrors('due_date');
-
-        $this->actingAs($this->kasir)->post('/pos', $data + ['due_date' => '2026-12-31'])
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame('2026-12-31', Sale::firstOrFail()->receivable->due_date->toDateString());
-    }
-
-    public function test_credit_sale_needs_active_registered_customer(): void
-    {
-        $inactive = Customer::factory()->inactive()->create();
-        $product = Product::factory()->create();
-        $this->receiveStock($product, 5, 1000);
-        $data = ['items' => [['product_id' => $product->id, 'quantity' => 1]], 'payment_type' => 'kredit'];
-
-        $this->actingAs($this->kasir)->post('/pos', $data)->assertSessionHasErrors('customer_id');
-        $this->actingAs($this->kasir)->post('/pos', $data + ['customer_id' => $inactive->id])->assertSessionHasErrors('customer_id');
-
-        $this->assertDatabaseCount('sales', 0);
-        $this->assertDatabaseCount('receivables', 0);
     }
 
     public function test_same_product_on_two_lines_is_merged(): void
@@ -259,7 +186,6 @@ class CheckoutTest extends TestCase
                 ['product_id' => $product->id, 'quantity' => 2],
                 ['product_id' => $product->id, 'quantity' => 3],
             ],
-            'payment_type' => 'tunai',
             'paid_amount' => 10000,
         ])->assertSessionHasNoErrors();
 
@@ -273,7 +199,7 @@ class CheckoutTest extends TestCase
     {
         $product = Product::factory()->create(['selling_price' => 1000]);
         $this->receiveStock($product, 10, 500);
-        $data = ['items' => [['product_id' => $product->id, 'quantity' => 1]], 'payment_type' => 'tunai', 'paid_amount' => 1000];
+        $data = ['items' => [['product_id' => $product->id, 'quantity' => 1]], 'paid_amount' => 1000];
 
         $this->actingAs($this->kasir)->post('/pos', $data);
         $this->actingAs($this->kasir)->post('/pos', $data);

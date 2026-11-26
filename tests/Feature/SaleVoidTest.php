@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\DebtStatus;
 use App\Enums\SaleStatus;
 use App\Enums\StockMovementType;
-use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\User;
@@ -28,10 +26,10 @@ class SaleVoidTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
-    private function sell(Product $product, int $quantity, array $payment = ['payment_type' => 'tunai', 'paid_amount' => 1000000]): Sale
+    private function sell(Product $product, int $quantity): Sale
     {
         return app(SaleService::class)->checkout(
-            ['items' => [['product_id' => $product->id, 'quantity' => $quantity]]] + $payment,
+            ['items' => [['product_id' => $product->id, 'quantity' => $quantity]], 'paid_amount' => 1000000],
             User::factory()->create(),
         );
     }
@@ -69,35 +67,6 @@ class SaleVoidTest extends TestCase
         $this->assertStockMatchesBatches($product);
     }
 
-    public function test_void_cancels_the_receivable(): void
-    {
-        $customer = Customer::factory()->create();
-        $product = Product::factory()->create();
-        $this->receiveStock($product, 5, 2000);
-
-        $sale = $this->sell($product, 2, ['payment_type' => 'kredit', 'customer_id' => $customer->id]);
-
-        $this->actingAs($this->admin)->post("/sales/{$sale->id}/void", ['reason' => 'Pelanggan batal'])
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame(DebtStatus::Dibatalkan, $sale->receivable->fresh()->status);
-    }
-
-    public function test_void_is_blocked_when_receivable_is_partly_paid(): void
-    {
-        $customer = Customer::factory()->create();
-        $product = Product::factory()->create();
-        $this->receiveStock($product, 5, 2000);
-        $sale = $this->sell($product, 2, ['payment_type' => 'kredit', 'customer_id' => $customer->id]);
-        $sale->receivable->update(['paid_amount' => 1000]);
-
-        $this->actingAs($this->admin)->post("/sales/{$sale->id}/void", ['reason' => 'Batal'])
-            ->assertSessionHasErrors('reason');
-
-        $this->assertSame(SaleStatus::Selesai, $sale->fresh()->status);
-        $this->assertSame(3, $product->fresh()->stock);
-    }
-
     public function test_sale_cannot_be_voided_twice(): void
     {
         $product = Product::factory()->create();
@@ -131,7 +100,6 @@ class SaleVoidTest extends TestCase
         $this->receiveStock($product, 5, 2000);
         $sale = app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payment_type' => 'tunai',
             'paid_amount' => 100000,
         ], $kasir);
 

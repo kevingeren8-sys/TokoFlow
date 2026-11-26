@@ -19,17 +19,18 @@ class StockMovementTest extends TestCase
         $admin = User::factory()->admin()->create();
         $product = Product::factory()->create(['name' => 'Gula Pasir']);
         $this->receiveStock($product, 10, 15000);
-        $this->actingAs($admin)->post('/stock-outs', [
-            'product_id' => $product->id, 'quantity' => 2, 'reason' => 'rusak', 'out_date' => today()->toDateString(),
-        ]);
+        app(SaleService::class)->checkout([
+            'items' => [['product_id' => $product->id, 'quantity' => 2]],
+            'paid_amount' => 100000,
+        ], User::factory()->create());
 
         $this->actingAs($admin)->get('/stock-movements')
             ->assertOk()
             ->assertSee('Gula Pasir')
             ->assertSee('Barang masuk')
-            ->assertSee('Barang keluar')
+            ->assertSee('Penjualan')
             ->assertSee('BM-')
-            ->assertSee('BK-')
+            ->assertSee('INV-')
             ->assertSee('-2');
     }
 
@@ -41,7 +42,6 @@ class StockMovementTest extends TestCase
 
         $sale = app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => 3]],
-            'payment_type' => 'tunai',
             'paid_amount' => 100000,
         ], User::factory()->create());
         app(SaleService::class)->void($sale, 'Salah input', $admin);
@@ -65,7 +65,7 @@ class StockMovementTest extends TestCase
             ->assertSee('Gula Pasir')
             ->assertDontSee('Beras Pandan');
 
-        $this->actingAs($admin)->get('/stock-movements?type=stock_out')
+        $this->actingAs($admin)->get('/stock-movements?type=sale_void')
             ->assertDontSee('Gula Pasir')
             ->assertSee('Belum ada perubahan stok');
     }

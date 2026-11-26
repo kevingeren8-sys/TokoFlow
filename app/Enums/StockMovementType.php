@@ -7,8 +7,6 @@ enum StockMovementType: string
     case Purchase = 'purchase';
     case Sale = 'sale';
     case SaleVoid = 'sale_void';
-    case StockOut = 'stock_out';
-    case Adjustment = 'adjustment';
 
     public function label(): string
     {
@@ -16,8 +14,6 @@ enum StockMovementType: string
             StockMovementType::Purchase => 'Barang masuk',
             StockMovementType::Sale => 'Penjualan',
             StockMovementType::SaleVoid => 'Pembatalan penjualan',
-            StockMovementType::StockOut => 'Barang keluar',
-            StockMovementType::Adjustment => 'Stok opname',
         };
     }
 }

@@ -7,12 +7,12 @@ use App\Models\User;
 use App\Services\SaleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Tests\Concerns\CreatesDebts;
+use Tests\Concerns\CreatesStock;
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
 {
-    use CreatesDebts;
+    use CreatesStock;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -26,7 +26,6 @@ class DashboardTest extends TestCase
     {
         app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => $quantity]],
-            'payment_type' => 'tunai',
             'paid_amount' => 10000000,
         ], $cashier);
     }
@@ -62,7 +61,6 @@ class DashboardTest extends TestCase
 
         $sale = app(SaleService::class)->checkout([
             'items' => [['product_id' => $product->id, 'quantity' => 2]],
-            'payment_type' => 'tunai',
             'paid_amount' => 20000,
         ], User::factory()->create());
         app(SaleService::class)->void($sale, 'Salah input', $admin);
@@ -73,15 +71,13 @@ class DashboardTest extends TestCase
         $this->assertSame(0, $response->viewData('today')['omzet']);
     }
 
-    public function test_admin_sees_reminders_and_low_stock(): void
+    public function test_admin_sees_low_stock_products(): void
     {
         $admin = User::factory()->admin()->create();
-        Product::factory()->create(['name' => 'Minyak Goreng', 'min_stock' => 5]);
-        $this->createPayable(100000, '2026-11-20', supplierName: 'Supplier Telat');
+        Product::factory()->create(['name' => 'Minyak Goreng', 'min_stock' => 5]); // stok 0
 
         $this->actingAs($admin)->get('/dashboard')
-            ->assertSee('Supplier Telat')
-            ->assertSee('Lewat 6 hari')
+            ->assertSee('Stok menipis')
             ->assertSee('Minyak Goreng');
     }
 

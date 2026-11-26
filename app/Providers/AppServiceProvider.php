@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Services\ReminderService;
+use App\Models\Product;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -18,9 +18,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        // Lonceng pengingat di navbar (tampil di setiap halaman setelah login).
+        // Angka di lonceng navbar: jumlah produk aktif yang stoknya menipis.
         View::composer('partials.navbar', function ($view) {
-            $view->with('bell', app(ReminderService::class)->bellFor(auth()->user()));
+            $view->with('lowStockCount', Product::where('is_active', true)->lowStock()->count());
         });
     }
 }

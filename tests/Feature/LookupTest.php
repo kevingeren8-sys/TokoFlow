@@ -46,20 +46,6 @@ class LookupTest extends TestCase
             ->assertJsonPath('0.last_cost', null);
     }
 
-    public function test_admin_can_include_inactive_products_but_kasir_cannot(): void
-    {
-        $admin = User::factory()->admin()->create();
-        $kasir = User::factory()->create();
-        Product::factory()->inactive()->create(['name' => 'Roti Lama']);
-
-        $this->actingAs($admin)->getJson('/lookup/products?q=roti&include_inactive=1')
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.is_active', false);
-
-        $this->actingAs($kasir)->getJson('/lookup/products?q=roti&include_inactive=1')
-            ->assertJsonCount(0);
-    }
-
     public function test_supplier_lookup_is_admin_only(): void
     {
         $admin = User::factory()->admin()->create();

@@ -4,11 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\SaleStatus;
 use App\Models\Category;
-use App\Models\Customer;
-use App\Models\Payable;
 use App\Models\Product;
 use App\Models\Purchase;
-use App\Models\Receivable;
 use App\Models\Sale;
 use App\Models\StockBatch;
 use App\Models\Supplier;
@@ -65,10 +62,6 @@ class SampleShopSeederTest extends TestCase
         $summary = app(ReportService::class)->summary(today()->subDays(29), today());
         $this->assertGreaterThan(0, $summary['omzet']);
         $this->assertGreaterThan(0, $summary['profit']);
-        $this->assertGreaterThan(0, $summary['stock_out_loss']);
-        $this->assertTrue(Payable::overdue()->exists());
-        $this->assertTrue(Payable::dueSoon()->exists());
-        $this->assertTrue(Receivable::needsReminder()->exists());
         $this->assertTrue(Product::lowStock()->exists());
 
         // Tidak ada transaksi di masa depan.
@@ -80,12 +73,12 @@ class SampleShopSeederTest extends TestCase
         User::factory()->admin()->create();
 
         $this->seed(SampleShopSeeder::class);
-        $counts = [Category::count(), Product::count(), Supplier::count(), Customer::count(), User::count(), Purchase::count(), Sale::count()];
+        $counts = [Category::count(), Product::count(), Supplier::count(), User::count(), Purchase::count(), Sale::count()];
         $kasirPassword = User::where('username', 'kasir_demo')->value('password');
 
         $this->seed(SampleShopSeeder::class);
 
-        $this->assertSame($counts, [Category::count(), Product::count(), Supplier::count(), Customer::count(), User::count(), Purchase::count(), Sale::count()]);
+        $this->assertSame($counts, [Category::count(), Product::count(), Supplier::count(), User::count(), Purchase::count(), Sale::count()]);
         $this->assertSame($kasirPassword, User::where('username', 'kasir_demo')->value('password'));
     }
 
@@ -97,7 +90,6 @@ class SampleShopSeederTest extends TestCase
         app(PurchaseService::class)->create([
             'supplier_id' => Supplier::factory()->create()->id,
             'purchase_date' => '2026-11-20',
-            'payment_type' => 'lunas',
             'items' => [['product_id' => Product::factory()->create()->id, 'quantity' => 5, 'unit_cost' => 1000]],
         ], $admin);
 

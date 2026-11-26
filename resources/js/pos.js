@@ -1,4 +1,4 @@
-// Halaman kasir: keranjang, total, kembalian, dan pilihan tunai/kredit.
+// Halaman kasir: keranjang, total, dan kembalian (pembayaran tunai).
 // Harga di sini hanya untuk tampilan; server tetap memakai harga dari database.
 import { escapeHtml, setupLookup } from './lookup';
 
@@ -21,10 +21,6 @@ export function setupPos() {
     const searchInput = document.getElementById('pos-search');
     let nextIndex = Number(form.dataset.nextIndex);
     let total = 0;
-
-    function isCash() {
-        return form.querySelector('input[name="payment_type"]:checked').value === 'tunai';
-    }
 
     // ----- Hitung ulang total dan kembalian -----
     function recalculate() {
@@ -125,39 +121,10 @@ export function setupPos() {
         });
     });
 
-    // ----- Kredit -----
-    const customerIdInput = document.getElementById('customer_id');
-
-    setupLookup(document.getElementById('customer-lookup'), {
-        renderItem: (customer) => `
-            <div class="fw-semibold">${escapeHtml(customer.name)}</div>
-            <small class="text-secondary">${escapeHtml(customer.phone ?? '')}</small>`,
-        onSelect: (customer, input) => {
-            customerIdInput.value = customer.id;
-            input.value = customer.name;
-            input.classList.remove('is-invalid');
-        },
-    });
-
-    document.getElementById('customer_search').addEventListener('input', () => {
-        customerIdInput.value = '';
-    });
-
-    // ----- Pilih jenis pembayaran -----
-    function togglePaymentType() {
-        document.getElementById('cash-group').classList.toggle('d-none', !isCash());
-        document.getElementById('credit-group').classList.toggle('d-none', isCash());
-    }
-
-    form.querySelectorAll('input[name="payment_type"]').forEach((radio) => {
-        radio.addEventListener('change', togglePaymentType);
-    });
-
     // Cegah klik "Bayar" dua kali (penjualan tercatat dobel).
     form.addEventListener('submit', () => {
         document.getElementById('pos-submit').disabled = true;
     });
 
-    togglePaymentType();
     recalculate();
 }
