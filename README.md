@@ -141,15 +141,15 @@ tests/Feature/        feature test per alur utama
 
 ## Screenshot
 
-Diambil dengan data contoh dari `SampleShopSeeder`. File ada di folder `docs/screenshots/`.
+Memakai data contoh dari `SampleShopSeeder`. File ada di folder `docs/screenshots/`.
 
 ### Dashboard admin
-Omzet dan laba kotor hari ini & bulan ini, grafik omzet 30 hari, dan pengingat.
+Banner omzet hari ini, ikon cepat, laba kotor hari ini & bulan ini, dan grafik omzet 30 hari.
 
 ![Dashboard admin](docs/screenshots/01-dashboard.jpg)
 
 ### Kasir
-Barang ditambahkan dengan scan barcode atau cari nama. Kembalian dihitung otomatis.
+Scan barcode atau ketik nama produk, lalu barang langsung masuk keranjang. Harga selalu dari sistem, dan kembalian dihitung otomatis.
 
 ![Halaman kasir](docs/screenshots/02-kasir.jpg)
 

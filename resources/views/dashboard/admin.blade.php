@@ -7,24 +7,36 @@
 @endphp
 
 @section('content')
-<x-page-header title="Dashboard" :subtitle="'Halo, '.auth()->user()->name.'. Ringkasan toko per '.today()->format('d/m/Y').'.'">
-    <a href="{{ route('reports.index') }}" class="btn btn-outline-primary"><i class="bi bi-graph-up"></i> Laporan</a>
-    <a href="{{ route('pos.index') }}" class="btn btn-primary"><i class="bi bi-cart3"></i> Kasir</a>
-</x-page-header>
+{{-- Banner sapaan + omzet hari ini --}}
+<div class="tf-hero p-4 p-lg-5 mb-3">
+    <i class="bi bi-shop tf-hero-icon"></i>
+    <div class="position-relative">
+        <div class="fs-4">Halo,</div>
+        <div class="fs-2 fw-bold mb-3">{{ auth()->user()->name }}</div>
+        <div class="small text-white-50 fw-semibold">Omzet hari ini · {{ today()->format('d/m/Y') }}</div>
+        <div class="tf-hero-value">{{ $rupiah($today['omzet']) }}</div>
+        <div class="mt-1">{{ $today['sales_count'] }} penjualan</div>
+    </div>
+</div>
 
-{{-- Hari ini dan bulan ini --}}
+{{-- Ikon cepat --}}
+@include('partials.quick-links', ['links' => [
+    ['Kasir', 'pos.index', 'cart3'],
+    ['Barang Masuk', 'purchases.create', 'box-arrow-in-down'],
+    ['Stok Opname', 'stock-adjustments.create', 'clipboard-check'],
+    ['Laporan', 'reports.index', 'graph-up'],
+]])
+
+{{-- Laba hari ini dan bulan ini --}}
 <div class="row g-3 mb-3">
-    <div class="col-6 col-xl-3">
-        @include('partials.stat-card', ['title' => 'Omzet hari ini', 'icon' => 'cash-stack', 'value' => $rupiah($today['omzet']), 'note' => $today['sales_count'].' penjualan'])
+    <div class="col-12 col-md-4">
+        @include('partials.stat-card', ['title' => 'Laba kotor hari ini', 'icon' => 'graph-up-arrow', 'value' => $rupiah($today['profit']), 'note' => 'HPP '.$rupiah($today['hpp']), 'link' => route('reports.index', ['from' => today()->toDateString(), 'to' => today()->toDateString()])])
     </div>
-    <div class="col-6 col-xl-3">
-        @include('partials.stat-card', ['title' => 'Laba kotor hari ini', 'icon' => 'graph-up-arrow', 'value' => $rupiah($today['profit']), 'note' => 'HPP '.$rupiah($today['hpp'])])
+    <div class="col-6 col-md-4">
+        @include('partials.stat-card', ['title' => 'Omzet bulan ini', 'icon' => 'calendar3', 'value' => $rupiah($month['omzet']), 'note' => $month['sales_count'].' penjualan', 'link' => route('reports.index')])
     </div>
-    <div class="col-6 col-xl-3">
-        @include('partials.stat-card', ['title' => 'Omzet bulan ini', 'icon' => 'calendar3', 'value' => $rupiah($month['omzet']), 'note' => $month['sales_count'].' penjualan'])
-    </div>
-    <div class="col-6 col-xl-3">
-        @include('partials.stat-card', ['title' => 'Laba kotor bulan ini', 'icon' => 'piggy-bank', 'value' => $rupiah($month['profit']), 'note' => 'Margin '.number_format($month['margin'], 1, ',', '.').'%'])
+    <div class="col-6 col-md-4">
+        @include('partials.stat-card', ['title' => 'Laba kotor bulan ini', 'icon' => 'piggy-bank', 'value' => $rupiah($month['profit']), 'note' => 'Margin '.number_format($month['margin'], 1, ',', '.').'%', 'link' => route('reports.index')])
     </div>
 </div>
 

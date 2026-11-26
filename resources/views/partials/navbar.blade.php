@@ -1,4 +1,4 @@
-<nav class="navbar bg-white border-bottom sticky-top d-print-none" style="height: 56px">
+<nav class="navbar tf-navbar bg-white sticky-top d-print-none" style="height: 56px">
     <div class="container-fluid">
         <div class="d-flex align-items-center gap-2">
             <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button"

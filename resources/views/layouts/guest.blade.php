@@ -6,14 +6,20 @@
     <title>@yield('title', 'TokoFlow') · TokoFlow</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-body-tertiary">
-    <main class="container py-5">
+<body>
+    {{-- Latar biru di atas, kartu login di tengah --}}
+    <div class="tf-hero rounded-0 position-absolute top-0 start-0 w-100" style="height: 45vh"></div>
+
+    <main class="container position-relative py-5">
         <div class="row justify-content-center">
             <div class="col-12 col-sm-10 col-md-6 col-lg-4">
-                <div class="text-center mb-4">
-                    <i class="bi bi-shop text-primary fs-1"></i>
-                    <h1 class="h3 fw-bold mb-0">TokoFlow</h1>
-                    <p class="text-secondary">Manajemen toko dan inventaris</p>
+                <div class="text-center text-white mb-4">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white text-primary mb-2"
+                          style="width: 4.5rem; height: 4.5rem; font-size: 2rem">
+                        <i class="bi bi-shop"></i>
+                    </span>
+                    <h1 class="h2 fw-bold mb-0">TokoFlow</h1>
+                    <p class="text-white-50 mb-0">Manajemen toko dan inventaris</p>
                 </div>
 
                 <x-alerts />

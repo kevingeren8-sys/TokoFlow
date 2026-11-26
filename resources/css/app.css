@@ -1,10 +1,56 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
+/* ===== Gaya dasar TokoFlow: kartu membulat, bayangan lembut, tombol pil ===== */
+:root {
+    --tf-bg: #f3f5fa;
+    --tf-accent: #ffb300;        /* aksen amber: garis aksen dan tombol panah */
+    --tf-accent-dark: #4a3500;
+    --tf-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --tf-radius: 1.25rem;
+    --bs-border-radius: 0.75rem;
+    --bs-border-radius-lg: 1rem;
+}
+
+body {
+    background-color: var(--tf-bg) !important;
+}
+
+.card {
+    --bs-card-border-radius: var(--tf-radius);
+    --bs-card-inner-border-radius: var(--tf-radius);
+}
+
+.card.shadow-sm {
+    box-shadow: var(--tf-shadow) !important;
+}
+
+.btn {
+    --bs-btn-border-radius: 50rem;
+    --bs-btn-font-weight: 600;
+}
+
+.badge {
+    border-radius: 50rem;
+}
+
+.table > thead th {
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+/* Navbar putih tanpa garis, dengan bayangan tipis */
+.navbar.tf-navbar {
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+}
+
 /* Sidebar: offcanvas di HP, menempel di kiri pada layar laptop (lg ke atas) */
 .sidebar .nav-link {
     color: var(--bs-body-color);
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
 }
 
 .sidebar .nav-link:hover {
@@ -12,8 +58,217 @@
 }
 
 .sidebar .nav-link.active {
+    color: var(--bs-primary);
+    font-weight: 600;
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+/* ===== Komponen kecil ===== */
+
+/* Garis aksen pendek di bawah angka besar */
+.tf-accent-line {
+    width: 2.5rem;
+    height: 4px;
+    border-radius: 4px;
+    background-color: var(--tf-accent);
+}
+
+/* Tombol panah bulat */
+.tf-round-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--tf-accent-dark);
+    background-color: var(--tf-accent);
+    text-decoration: none;
+    transition: transform 0.15s;
+}
+
+.tf-round-btn:hover {
+    color: var(--tf-accent-dark);
+    transform: translateX(2px);
+}
+
+.tf-stat-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* Ikon menu dalam lingkaran pucat */
+.tf-icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.tf-quick-link {
+    color: var(--bs-body-color);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.tf-quick-link:hover .tf-icon-tile {
     color: #fff;
     background-color: var(--bs-primary);
+}
+
+/* Banner sapaan di dashboard */
+.tf-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a3fa0 100%);
+}
+
+.tf-hero-icon {
+    position: absolute;
+    right: -1rem;
+    bottom: -2.5rem;
+    font-size: 11rem;
+    line-height: 1;
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+.tf-hero-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* Chip filter berbentuk pil */
+.tf-chip {
+    border: 1px solid var(--bs-border-color);
+    background-color: #fff;
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
+
+.tf-chip.active {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary);
+    color: #fff;
+}
+
+/* Daftar menu berkelompok (halaman Menu di HP) */
+.tf-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+.tf-menu-item + .tf-menu-item {
+    border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.tf-menu-item:hover {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.tf-menu-item .bi-chevron-right {
+    margin-left: auto;
+    color: var(--bs-secondary-color);
+}
+
+.tf-menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+/* ===== Navigasi bawah di HP (di bawah lg) ===== */
+.tf-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    display: flex;
+    background-color: #fff;
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+}
+
+.tf-bottom-nav a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.25rem 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tf-bottom-nav a .bi {
+    font-size: 1.35rem;
+}
+
+.tf-bottom-nav a.active {
+    color: var(--bs-primary);
+}
+
+/* Tombol Kasir di tengah dibuat menonjol */
+.tf-bottom-nav .tf-bottom-nav-main .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: -1.6rem;
+    border-radius: 50%;
+    color: #fff;
+    background-color: var(--bs-primary);
+    box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35);
+}
+
+@media (max-width: 991.98px) {
+    .tf-main {
+        padding-bottom: 6rem !important; /* ruang untuk navigasi bawah */
+    }
+}
+
+/* Di HP: angka besar mengecil mengikuti lebar layar supaya tidak terpotong di kartu setengah lebar */
+@media (max-width: 575.98px) {
+    .tf-stat-value {
+        font-size: clamp(1.05rem, 5vw, 1.75rem);
+    }
+
+    .tf-hero-value {
+        font-size: 2rem;
+    }
+
+    .tf-hero-icon {
+        font-size: 7rem;
+        bottom: -1.5rem;
+    }
+
+    .tf-quick-link {
+        font-size: 0.75rem;
+    }
 }
 
 @media (min-width: 992px) {

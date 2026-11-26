@@ -14,14 +14,20 @@
 <div class="card border-0 shadow-sm">
     <div class="card-body">
         <form method="GET" action="{{ route('products.index') }}" class="row g-2 mb-3">
-            <div class="col-12 col-md-6 col-xl-4">
+            {{-- Status dan stok menipis dipilih lewat chip di bawah, tapi tetap ikut saat mencari --}}
+            <input type="hidden" name="status" value="{{ $filters['status'] }}">
+            @if ($filters['low_stock'])
+                <input type="hidden" name="low_stock" value="1">
+            @endif
+
+            <div class="col-12 col-md-6 col-xl-5">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
                     <input type="search" name="search" value="{{ $filters['search'] }}" class="form-control"
                            placeholder="Cari nama atau scan barcode..." autofocus>
                 </div>
             </div>
-            <div class="col-6 col-md-3 col-xl-3">
+            <div class="col-8 col-md-4 col-xl-4">
                 <select name="category_id" class="form-select" aria-label="Kategori">
                     <option value="">Semua kategori</option>
                     @foreach ($categories as $category)
@@ -29,19 +35,20 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-3 col-xl-2">
-                <select name="status" class="form-select" aria-label="Status">
-                    <option value="aktif" @selected($filters['status'] === 'aktif')>Aktif</option>
-                    <option value="nonaktif" @selected($filters['status'] === 'nonaktif')>Nonaktif</option>
-                    <option value="semua" @selected($filters['status'] === 'semua')>Semua status</option>
-                </select>
+            <div class="col-4 col-md-2 col-xl-3 d-grid">
+                <button type="submit" class="btn btn-outline-secondary">Cari</button>
             </div>
-            <div class="col-12 col-xl-3 d-flex align-items-center gap-3">
-                <div class="form-check mb-0">
-                    <input class="form-check-input" type="checkbox" name="low_stock" value="1" id="low_stock" @checked($filters['low_stock'])>
-                    <label class="form-check-label text-nowrap" for="low_stock">Stok menipis</label>
-                </div>
-                <button type="submit" class="btn btn-outline-secondary ms-auto">Terapkan</button>
+
+            {{-- Chip filter --}}
+            <div class="col-12 d-flex flex-wrap gap-2">
+                @foreach (['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif', 'semua' => 'Semua'] as $value => $label)
+                    <a href="{{ request()->fullUrlWithQuery(['status' => $value, 'page' => null]) }}"
+                       @class(['btn btn-sm tf-chip', 'active' => $filters['status'] === $value])>{{ $label }}</a>
+                @endforeach
+                <a href="{{ request()->fullUrlWithQuery(['low_stock' => $filters['low_stock'] ? null : 1, 'page' => null]) }}"
+                   @class(['btn btn-sm tf-chip', 'active' => $filters['low_stock']])>
+                    <i class="bi bi-exclamation-triangle"></i> Stok menipis
+                </a>
             </div>
         </form>
 

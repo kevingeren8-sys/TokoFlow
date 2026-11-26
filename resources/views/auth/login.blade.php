@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="card shadow-sm border-0">
-    <div class="card-body p-4">
+    <div class="card-body p-4 p-md-5">
         <h2 class="h5 fw-bold mb-3">Masuk ke akunmu</h2>
 
         <form method="POST" action="{{ route('login') }}">

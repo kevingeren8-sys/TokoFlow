@@ -74,6 +74,7 @@ Route::middleware('auth')->group(function () {
     // Semua user yang sudah login (admin dan kasir)
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::view('/menu', 'menu')->name('menu'); // daftar semua menu untuk HP
 
     Route::resource('products', ProductController::class)->only(['index', 'show']);
 
