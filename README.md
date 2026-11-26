@@ -173,3 +173,8 @@ Harga modal FIFO, margin, batch stok, dan perubahan stok terakhir.
 Omzet, HPP, estimasi laba kotor, grafik harian, dan produk terlaris.
 
 ![Laporan penjualan](docs/screenshots/05-laporan.jpg)
+
+### Pengingat stok menipis
+Lonceng di navbar menghitung produk yang stoknya sama atau di bawah stok minimum. Kliknya membuka daftar produk dengan filter **Stok menipis**.
+
+![Pengingat stok menipis](docs/screenshots/06-stok-menipis.jpg)
