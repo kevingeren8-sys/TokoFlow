@@ -172,4 +172,4 @@ Harga modal FIFO, margin, batch stok, dan perubahan stok terakhir.
 ### Laporan
 Omzet, HPP, estimasi laba kotor, grafik harian, dan produk terlaris.
 
-![Laporan penjualan](docs/screenshots/06-laporan.jpg)
+![Laporan penjualan](docs/screenshots/05-laporan.jpg)
