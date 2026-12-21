@@ -33,7 +33,7 @@ COPY Caddyfile /etc/frankenphp/Caddyfile
 RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
-# Pengaturan yang tidak rahasia. APP_KEY diisi di Vercel, DATABASE_URL diisi otomatis oleh Neon.
+# Pengaturan yang tidak rahasia. APP_KEY diisi di Vercel, DATABASE_URL_UNPOOLED diisi otomatis oleh Neon.
 ENV PORT=80 \
     APP_NAME=TokoFlow \
     APP_ENV=production \
