@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
         ]);
 
+        // Di Vercel, HTTPS ditangani proxy. Tanpa ini Laravel membuat link http://.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/dashboard');
     })
