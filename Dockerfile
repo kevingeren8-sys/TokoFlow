@@ -47,5 +47,5 @@ ENV PORT=80 \
     QUEUE_CONNECTION=sync
 
 USER www-data
-# Buat/perbarui tabel dulu, lalu jalankan web server
-CMD ["sh", "-c", "php artisan migrate --force; exec frankenphp run --config /etc/frankenphp/Caddyfile"]
+# Buat/perbarui tabel dan akun demo dulu, lalu jalankan web server
+CMD ["sh", "-c", "php artisan migrate --force; php artisan db:seed --class=DemoSeeder --force; exec frankenphp run --config /etc/frankenphp/Caddyfile"]
