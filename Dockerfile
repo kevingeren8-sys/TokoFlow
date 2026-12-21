@@ -33,7 +33,7 @@ COPY Caddyfile /etc/frankenphp/Caddyfile
 RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
-# Pengaturan yang tidak rahasia. APP_KEY dan DB_URL diisi di Vercel.
+# Pengaturan yang tidak rahasia. APP_KEY diisi di Vercel, DATABASE_URL diisi otomatis oleh Neon.
 ENV PORT=80 \
     APP_NAME=TokoFlow \
     APP_ENV=production \
@@ -47,4 +47,5 @@ ENV PORT=80 \
     QUEUE_CONNECTION=sync
 
 USER www-data
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+# Buat/perbarui tabel dulu, lalu jalankan web server
+CMD ["sh", "-c", "php artisan migrate --force; exec frankenphp run --config /etc/frankenphp/Caddyfile"]
